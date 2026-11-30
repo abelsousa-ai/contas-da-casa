@@ -1,14 +1,30 @@
-// Subcategorias: mostrar só as da categoria escolhida
+// Subcategorias: mostrar só as activas da categoria escolhida, e permitir criar uma nova no momento.
+// As opções são retiradas e repostas (e não só escondidas) porque o Safari do iPhone ignora <option hidden>.
 document.querySelectorAll('select[data-categoria]').forEach(function (cat) {
   const form = cat.closest('form'); const sub = form && form.querySelector('select[data-subcategoria]');
   if (!sub) return;
-  function filtrar() {
-    sub.querySelectorAll('option[data-de]').forEach(function (o) {
-      const visivel = o.dataset.de === cat.value; o.hidden = !visivel; o.disabled = !visivel;
-      if (!visivel && o.selected) sub.value = '';
-    });
+  const todas = Array.from(sub.querySelectorAll('option[data-de]'));
+  const nova = sub.querySelector('option[data-nova]');
+  const caixa = form.querySelector('[data-nova-sub]'); const campo = caixa && caixa.querySelector('input');
+  function mostrarNova() {
+    if (!caixa) return;
+    const sim = sub.value === 'nova';
+    caixa.hidden = !sim; campo.disabled = !sim; campo.required = sim;
+    if (sim) campo.focus();
   }
-  cat.addEventListener('change', filtrar); filtrar();
+  function filtrar() {
+    const escolhida = sub.value;
+    todas.forEach(function (o) { o.remove(); });
+    todas.filter(function (o) { return o.dataset.de === cat.value; })
+         .forEach(function (o) { sub.insertBefore(o, nova); });
+    if (nova) nova.disabled = !cat.value;   // sem categoria não há onde criar a subcategoria
+    const existe = Array.from(sub.options).some(function (o) { return o.value === escolhida && !o.disabled; });
+    sub.value = existe ? escolhida : '';
+    mostrarNova();
+  }
+  cat.addEventListener('change', filtrar);
+  sub.addEventListener('change', mostrarNova);
+  filtrar();
 });
 
 const EUR = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
