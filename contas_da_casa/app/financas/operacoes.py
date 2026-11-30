@@ -122,6 +122,29 @@ def acrescentar(con, tabela, nome, categoria_id=None):
     con.commit()
 
 
+def subcategoria_escolhida(con, categoria_id, valor, nome_nova):
+    """Id da subcategoria escolhida no formulário. Com valor 'nova', cria-a na categoria escolhida
+    (ou reutiliza e reactiva uma com o mesmo nome nessa categoria). Não faz commit: fica na mesma
+    transacção da classificação que a usa."""
+    if valor != 'nova':
+        try:
+            return int(valor) if valor not in (None, '') else None
+        except ValueError:
+            return None
+    nome = ' '.join((nome_nova or '').split())
+    if not nome:
+        raise ValueError('Escreve o nome da nova subcategoria')
+    if not categoria_id or not con.execute('SELECT 1 FROM categorias WHERE id = ?', (categoria_id,)).fetchone():
+        raise ValueError('Escolhe a categoria antes de criar a subcategoria')
+    r = con.execute('SELECT id FROM subcategorias WHERE categoria_id = ? AND lower(nome) = lower(?)',
+                    (categoria_id, nome)).fetchone()
+    if r:
+        con.execute('UPDATE subcategorias SET activa = 1, na_lista = 1 WHERE id = ?', (r[0],))
+        return r[0]
+    return con.execute('INSERT INTO subcategorias(categoria_id, nome, activa, na_lista) VALUES (?,?,1,1)',
+                       (categoria_id, nome)).lastrowid
+    
+    
 def activar(con, tabela, id_, activa):
     t = {'categoria': 'categorias', 'subcategoria': 'subcategorias', 'pessoa': 'pessoas'}[tabela]
     con.execute(f'UPDATE {t} SET activa = ? WHERE id = ?', (1 if activa else 0, id_))
