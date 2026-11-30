@@ -5,7 +5,7 @@
   da categoria escolhida, também no iPhone, e há a opção "+ Nova subcategoria…" para a criar no momento.
   Se já existir uma com o mesmo nome nessa categoria, é reutilizada e volta a ficar activa.
 
-  ## 1.0.1
+## 1.0.1
 - Corrigido: ao guardar uma classificação a partir de "Movimentos › Corrigir" aparecia "404: Not Found"
   (o regresso à lista perdia o prefixo do Home Assistant).
 
