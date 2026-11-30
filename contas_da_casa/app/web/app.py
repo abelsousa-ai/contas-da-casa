@@ -331,7 +331,7 @@ def previsto():
         try:
             valor = float(f.get('valor', '0').replace(',', '.'))
             valor = -abs(valor) if f.get('sentido', 'saida') == 'saida' else abs(valor)
-                        cat = _int(f.get('categoria'))
+            cat = _int(f.get('categoria'))
             sub = operacoes.subcategoria_escolhida(c, cat, f.get('subcategoria'), f.get('nova_subcategoria'))
             operacoes.criar_previsto(c, _int(f.get('conta')), f.get('data'), valor, f.get('descricao'),
                                      cat, sub, _int(f.get('pessoa')))
