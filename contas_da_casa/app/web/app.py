@@ -294,9 +294,14 @@ def _destino(voltar, padrao):
 
 @app.post('/classificar/<int:mov_id>')
 def classificar(mov_id):
-    n = operacoes.classificar(db(), mov_id, _int(request.form.get('categoria')), _int(request.form.get('subcategoria')),
-                              _int(request.form.get('pessoa')), bool(request.form.get('mesma_descricao')))
-    flash(f'Classificado ({n} movimento{"s" if n > 1 else ""}).')
+    f = request.form; c = db()
+    try:
+        cat = _int(f.get('categoria'))
+        sub = operacoes.subcategoria_escolhida(c, cat, f.get('subcategoria'), f.get('nova_subcategoria'))
+        n = operacoes.classificar(c, mov_id, cat, sub, _int(f.get('pessoa')), bool(f.get('mesma_descricao')))
+        flash(f'Classificado ({n} movimento{"s" if n > 1 else ""}).')
+    except ValueError as e:
+        c.rollback(); flash(str(e), 'erro')
     return redirect(_destino(request.form.get('voltar'), 'pendentes'))
 
 
@@ -326,12 +331,14 @@ def previsto():
         try:
             valor = float(f.get('valor', '0').replace(',', '.'))
             valor = -abs(valor) if f.get('sentido', 'saida') == 'saida' else abs(valor)
+                        cat = _int(f.get('categoria'))
+            sub = operacoes.subcategoria_escolhida(c, cat, f.get('subcategoria'), f.get('nova_subcategoria'))
             operacoes.criar_previsto(c, _int(f.get('conta')), f.get('data'), valor, f.get('descricao'),
-                                     _int(f.get('categoria')), _int(f.get('subcategoria')), _int(f.get('pessoa')))
+                                     cat, sub, _int(f.get('pessoa')))
             flash('Movimento previsto registado. Já conta nos números do mês.')
             return redirect(url_for('previsto'))
         except ValueError as e:
-            flash(str(e), 'erro')
+            c.rollback(); flash(str(e), 'erro')
     previstos = c.execute('''SELECT m.id, m.data_lanc, co.nome, m.descricao, m.valor, m.estado, ca.nome, p.nome
                              FROM movimentos m JOIN contas co ON co.id = m.conta_id
                              LEFT JOIN categorias ca ON ca.id = m.categoria_id LEFT JOIN pessoas p ON p.id = m.pessoa_id
