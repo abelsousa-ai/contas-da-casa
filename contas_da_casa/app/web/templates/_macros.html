@@ -8,7 +8,10 @@
   <select name="subcategoria" data-subcategoria>
     <option value="">Nenhuma</option>
     {% for s in subcategorias if s.activa and (s.na_lista or s.id == sub) %}<option value="{{ s.id }}" data-de="{{ s.categoria_id }}" {% if s.id == sub %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}
+      <option value="nova" data-nova>+ Nova subcategoria…</option>
   </select></label>
+<label data-nova-sub hidden>Nome da nova subcategoria
+  <input type="text" name="nova_subcategoria" maxlength="80" disabled></label>
 <label>Pessoa
   <select name="pessoa" {% if obrigatorio %}required{% endif %}>
     <option value="">Escolher…</option>
